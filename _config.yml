@@ -23,6 +23,6 @@ collections:
     output: true
     permalink: /projects/:name/
 
-# Local editor (not part of the site)
+# Local tools (not part of the site)
 exclude:
-  - editor/
+  - tools/

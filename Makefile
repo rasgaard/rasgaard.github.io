@@ -22,4 +22,4 @@ clean:
 	bundle exec jekyll clean
 
 editor:
-	python3 editor/server.py
+	python3 tools/editor/server.py

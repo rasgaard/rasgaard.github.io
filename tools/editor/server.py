@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Bespoke local markdown editor for rasgaard.com (Jekyll on GitHub Pages).
+"""Bespoke markdown editor for rasgaard.com (Jekyll on GitHub Pages).
 
-Run:  python3 editor/server.py  (or: make editor)
+Run:  python3 tools/editor/server.py  (or: make editor)
 Open: http://localhost:8001
 
+Host/port come from EDITOR_HOST / EDITOR_PORT (default 127.0.0.1:8001).
 Stdlib only — no pip install needed.
 """
 import base64
@@ -18,8 +19,9 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent  # repo root
+ROOT = Path(__file__).resolve().parents[2]  # repo root (tools/editor/server.py)
 HERE = Path(__file__).resolve().parent
+HOST = os.environ.get("EDITOR_HOST", "127.0.0.1")
 PORT = int(os.environ.get("EDITOR_PORT", "8001"))
 
 COLLECTIONS = {
@@ -409,8 +411,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
-    print(f"Editor running at http://localhost:{PORT}  (repo: {ROOT})")
+    srv = ThreadingHTTPServer((HOST, PORT), Handler)
+    print(f"Editor running at http://{HOST}:{PORT}  (repo: {ROOT})")
     print("Press Ctrl+C to stop.")
     try:
         srv.serve_forever()

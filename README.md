@@ -5,8 +5,9 @@ Jekyll source for https://rasgaard.com.
 ## Stack / build
 
 - Jekyll 4.3 + kramdown (`Gemfile`, `_config.yml`). Plugins: `jekyll-feed`, `jekyll-sitemap`, `jekyll-seo-tag`.
-- Commands (`Makefile`): `make install`, `make serve` (dev server), `make build` (`bundle exec jekyll build`), `make clean`, `make editor` (local md editor on :8001).
-- `editor/` is local tooling only, excluded from the site in `_config.yml`.
+- Commands (`Makefile`): `make install`, `make serve` (dev server), `make build` (`bundle exec jekyll build`), `make clean`, `make editor` (md editor on :8001).
+- `tools/` is local tooling only (site-maintenance tools, not published), excluded from the site in `_config.yml`.
+- `tools/editor/` is the markdown editor: stdlib-only Python server + single-page UI. `make editor` runs it on `127.0.0.1:8001`; `EDITOR_HOST` / `EDITOR_PORT` override that. It edits `_blog/`, `_projects/`, `_phd_status/` and the index pages, uploads images to `assets/attachments/<slug>/`, and can commit/pull/push via git.
 - Domain: `CNAME` → rasgaard.com. `404.html`, `robots.txt` at root.
 - Home: `index.md` (layout `default`, bio + bluesky embed).
 
