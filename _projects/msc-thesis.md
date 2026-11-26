@@ -8,13 +8,9 @@ summary: Can a language model point to where it learned a fact? Tested a popular
 
 # {{ page.title }}
 
-## Goal
-
 Language models sometimes state falsehoods with total confidence — so-called hallucinations. Part of the problem is that a model's view of the world is just its training data, which inevitably contains conflicting information. If we could trace a prediction back to the training examples that taught it, we could clean datasets and make models more trustworthy.
 
 This was my MSc thesis in Human-Centered AI at DTU Compute (Jan–Jul 2023, defended Aug 1st 2023): *Towards factual certainty in Natural Language Processing using explainability methods*. It explores Training Data Attribution — specifically TracIn — on a fact-tracing benchmark called FTRACE-TREx.
-
-## Report
 
 Trained T5-small on 1.5M fact abstracts and scored candidate training sets with TracIn (cosine similarity over checkpoints) for 1,000 novel facts. Three takeaways:
 

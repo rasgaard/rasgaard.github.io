@@ -8,11 +8,7 @@ summary: Open a web page, get transcription, nothing ever leaves your device. Bu
 
 # {{ page.title }}
 
-## Goal
-
 Prove that useful AI can live entirely inside a web page: open a URL, speak, get text back, with no server involved. Privacy by architecture instead of by promise, and a per-use cost of exactly zero.
-
-## Report
 
 Pointed a coding agent at Transformers.js and had a working app within days. Shared it on the Danish Data Science Slack thinking little of it, and watched it take off on LinkedIn instead. The best reactions were pure disbelief that the model runs as JavaScript in the visitor's own browser.
 

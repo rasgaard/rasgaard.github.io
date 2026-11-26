@@ -8,11 +8,7 @@ summary: "The obvious first try at shrinking speech recognition: smaller numbers
 
 # {{ page.title }}
 
-## Goal
-
 Before cutting layers, try the obvious: shrink the model's numbers and zero out half its weights, then chart what survives. If the cheap tricks worked, nothing fancier would be needed.
-
-## Report
 
 Shrinking the numbers was essentially free: same accuracy at half the size. Zeroing half the weights was a disaster at 101% error, and retraining only partly resurrected it to around 18% against a 4% baseline:
 
