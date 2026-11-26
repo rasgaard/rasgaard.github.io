@@ -64,11 +64,34 @@ body {
 	font-weight: 500;
 }
 
+@media (max-width: 600px) {
+	.site-nav {
+		padding: 14px 15px;
+		gap: 12px;
+	}
+
+	.site-nav .site-name {
+		font-size: 1em;
+	}
+
+	.nav-links {
+		gap: 0.85em;
+	}
+
+	.nav-links a {
+		font-size: 0.86em;
+	}
+}
+
 main {
 	max-width: 800px;
 	margin: 0 auto;
 	padding: 20px;
 	overflow-wrap: break-word;
+}
+
+main.wide {
+	max-width: 1100px;
 }
 
 article {

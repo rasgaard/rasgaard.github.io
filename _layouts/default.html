@@ -8,6 +8,9 @@
   {% seo %}
   {% feed_meta %}
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+  {% if page.extra_css %}
+  <link rel="stylesheet" href="{{ page.extra_css | relative_url }}">
+  {% endif %}
   {% if page.tags contains 'code' %}
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
   {% endif %}
@@ -23,9 +26,10 @@
       <a href="{{ '/phd/' | relative_url }}">PhD</a>
       <a href="{{ '/blog/' | relative_url }}">Blog</a>
       <a href="{{ '/projects/' | relative_url }}">Projects</a>
+      <a href="{{ '/media/' | relative_url }}">Library</a>
     </div>
   </nav>
-  <main>
+  <main{% if page.wide %} class="wide"{% endif %}>
     <article>
       {{ content }}
     </article>
@@ -60,6 +64,9 @@
       renderMath();
     }
   </script>
+  {% endif %}
+  {% if page.extra_js %}
+  <script src="{{ page.extra_js | relative_url }}" defer></script>
   {% endif %}
 </body>
 

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Shelf</title>
+  <meta name="description" content="A small personal library for books, films, and TV.">
+  <meta name="theme-color" content="#f4efe5">
+  <script>
+    (function () {
+      var choice = 'light';
+      try { choice = localStorage.getItem('shelf-theme') || 'light'; } catch (error) { /* private mode */ }
+      if (choice === 'light' || choice === 'dark') document.documentElement.dataset.theme = choice;
+    })();
+  </script>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Shelf">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <div id="offline-banner" class="offline-banner" hidden>You're offline — changes can't be saved.</div>
+
+  <header class="app-header">
+    <div class="header-copy">
+      <p class="eyebrow" id="eyebrow">Rasmus' media</p>
+      <h1 id="view-title">Library</h1>
+    </div>
+    <button type="button" class="install-btn" id="install-btn" hidden>Install</button>
+    <button type="button" class="header-link" id="settings-btn">Settings</button>
+  </header>
+
+  <main id="app">
+    <section id="view-library" class="view">
+      <div id="ios-hint" class="ios-hint" hidden>
+        <div>
+          <strong>Keep Shelf on your home screen.</strong>
+          <p>Tap Share, then “Add to Home Screen” for the full-screen app.</p>
+        </div>
+        <button type="button" id="ios-hint-close" aria-label="Dismiss">×</button>
+      </div>
+
+      <div class="library-tools">
+        <div class="search-row">
+          <input type="search" id="search" placeholder="Find a book, film or show" autocomplete="off" enterkeyhint="search">
+          <button type="button" id="clear-search" class="icon-btn" aria-label="Clear search" hidden>×</button>
+        </div>
+        <button type="button" class="filter-btn" id="filter-open" aria-haspopup="dialog">
+          Filter <span id="filter-count" class="filter-count" hidden></span>
+        </button>
+      </div>
+
+      <div class="search-meta">
+        <div class="segmented scope-tabs" id="search-scope" role="group" aria-label="Search where">
+          <button type="button" class="active" data-scope="new" aria-pressed="true">New titles</button>
+          <button type="button" data-scope="library" aria-pressed="false">My library</button>
+        </div>
+        <button type="button" class="link-btn" id="lookup-btn">Search</button>
+      </div>
+
+      <div id="external" class="external" hidden>
+        <div class="external-top">
+          <button type="button" class="back-link" id="external-back">← Library</button>
+        </div>
+        <div id="lookup-meta" class="lookup-meta" hidden>
+          <span id="lookup-kind"></span>
+        </div>
+        <div id="result-kind" class="segmented kind-tabs" role="group" aria-label="Show kind" hidden></div>
+        <div id="lookup-results" class="lookup-results"></div>
+        <button type="button" class="btn ghost manual-btn" id="manual-btn">Add one by hand</button>
+      </div>
+
+      <div id="library-body">
+        <div class="segmented pile-tabs" id="pile-filter" role="tablist" aria-label="Shelf or want list">
+          <button type="button" class="active" data-pile="shelf">Shelf <span class="count" data-pile-count="shelf">0</span></button>
+          <button type="button" data-pile="want">Want <span class="count" data-pile-count="want">0</span></button>
+        </div>
+
+        <div id="current" class="current-section" hidden>
+          <div class="list-section-head"><h2>Reading &amp; watching</h2><span id="current-count"></span></div>
+          <div id="current-list" class="current-list"></div>
+        </div>
+
+        <div class="segmented kind-tabs" id="type-filter" role="tablist" aria-label="Filter by kind">
+          <button type="button" class="active" data-type="all">All <span class="count" data-count="all">0</span></button>
+          <button type="button" data-type="book">Books <span class="count" data-count="book">0</span></button>
+          <button type="button" data-type="movie">Films <span class="count" data-count="movie">0</span></button>
+          <button type="button" data-type="tv">TV <span class="count" data-count="tv">0</span></button>
+        </div>
+
+        <div class="list-head">
+          <span id="result-count" class="result-count"></span>
+          <span id="sort-current" class="result-count"></span>
+        </div>
+
+        <div id="item-list" class="list"></div>
+        <div id="empty-state" class="empty" hidden>
+          <p id="empty-title">Your shelf is empty.</p>
+          <p id="empty-copy" class="muted">Add the first book, film, or show you've finished.</p>
+          <button type="button" class="btn primary" id="empty-action">Add an entry</button>
+        </div>
+      </div>
+    </section>
+
+    <dialog id="filter-sheet" class="detail-sheet filter-sheet">
+      <div class="sheet-body">
+        <div class="sheet-head">
+          <h2>Filter</h2>
+          <button type="button" class="sheet-close" id="filter-close" aria-label="Close">×</button>
+        </div>
+        <p class="sheet-label">Status</p>
+        <div class="chips chips-wrap" id="status-filter" role="group" aria-label="Filter by status">
+          <button type="button" class="chip active" data-status="all">All</button>
+          <button type="button" class="chip" data-status="in_progress">In progress</button>
+          <button type="button" class="chip" data-status="finished">Finished</button>
+          <button type="button" class="chip" data-status="dropped">Dropped</button>
+        </div>
+        <p class="sheet-label">Sort</p>
+        <div class="chips chips-wrap" id="sort" role="group" aria-label="Sort">
+          <button type="button" class="chip active" data-sort="finished">Recently finished</button>
+          <button type="button" class="chip" data-sort="added">Recently added</button>
+          <button type="button" class="chip" data-sort="title">Title</button>
+          <button type="button" class="chip" data-sort="rating">Rating</button>
+        </div>
+        <div class="sheet-actions">
+          <button type="button" class="link-btn" id="filter-clear">Clear all</button>
+          <button type="button" class="btn primary" id="filter-done">Show results</button>
+        </div>
+      </div>
+    </dialog>
+
+    <section id="view-add" class="view" hidden>
+      <div class="form-top">
+        <div class="segmented type-picker" id="form-type" role="tablist" aria-label="Type">
+          <button type="button" data-type="book" class="active">Book</button>
+          <button type="button" data-type="movie">Film</button>
+          <button type="button" data-type="tv">TV</button>
+        </div>
+        <button type="submit" form="entry-form" class="btn primary save-top" id="save-btn">Save</button>
+      </div>
+
+      <form id="entry-form" novalidate>
+        <button type="button" class="back-link" id="back-btn" hidden>← Library</button>
+
+        <div class="form-card">
+          <div class="field">
+            <label for="title">Title</label>
+            <input type="text" id="title" required autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="creator" id="creator-label">Author</label>
+            <input type="text" id="creator" autocomplete="off">
+          </div>
+          <div class="two-col">
+            <div class="field">
+              <label for="year">Year</label>
+              <input type="number" id="year" inputmode="numeric" min="1" max="3000" placeholder="1969">
+            </div>
+            <div class="field field-pages">
+              <label for="pages">Pages</label>
+              <input type="number" id="pages" inputmode="numeric" min="1" placeholder="304">
+            </div>
+            <div class="field field-runtime" hidden>
+              <label for="runtime">Runtime (min)</label>
+              <input type="number" id="runtime" inputmode="numeric" min="1" placeholder="124">
+            </div>
+            <div class="field field-seasons" hidden>
+              <label for="seasons">Seasons</label>
+              <input type="number" id="seasons" inputmode="numeric" min="1" placeholder="2">
+            </div>
+          </div>
+          <div class="field field-format">
+            <label id="format-label">Format</label>
+            <div class="segmented choice-grid" id="format-buttons" role="group" aria-labelledby="format-label">
+              <button type="button" data-format="paperback">Paperback</button>
+              <button type="button" data-format="hardcover">Hardcover</button>
+              <button type="button" data-format="ebook">E-book</button>
+              <button type="button" data-format="audiobook">Audiobook</button>
+            </div>
+            <input type="hidden" id="format" value="paperback">
+          </div>
+          <div class="field">
+            <label id="status-label">Status</label>
+            <div class="segmented choice-grid" id="status-buttons" role="group" aria-labelledby="status-label"></div>
+            <input type="hidden" id="status" value="finished">
+          </div>
+          <div class="two-col">
+            <div class="field field-started">
+              <label for="started" id="started-label">Started</label>
+              <input type="date" id="started">
+            </div>
+            <div class="field field-finished">
+              <label for="finished" id="finished-label">Finished</label>
+              <input type="date" id="finished">
+            </div>
+          </div>
+          <div class="field">
+            <label>Rating</label>
+            <div class="rating-row">
+              <span class="stars big" id="rating-display" style="--rating-pct:0%" aria-hidden="true"></span>
+              <input type="range" id="rating-range" min="0" max="5" step="0.5" value="0" aria-label="Rating">
+              <button type="button" class="link-btn" id="rating-clear">Clear</button>
+            </div>
+            <p class="rating-label muted" id="rating-label">No rating</p>
+          </div>
+          <div class="field">
+            <label for="review">Notes / review</label>
+            <textarea id="review" rows="4" placeholder="What stayed with you?"></textarea>
+          </div>
+          <div class="field">
+            <label for="tags">Tags</label>
+            <input type="text" id="tags" placeholder="sci-fi, favourites" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="cover">Cover URL <span class="muted">(optional)</span></label>
+            <input type="url" id="cover" placeholder="https://…" autocomplete="off">
+          </div>
+          <label class="check">
+            <input type="checkbox" id="favorite">
+            <span>Favourite</span>
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn ghost" id="cancel-btn" hidden>Cancel</button>
+          <button type="button" class="btn danger" id="delete-btn" hidden>Delete entry</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="view-entry" class="view" hidden>
+      <div class="entry-bar">
+        <button type="button" class="back-link" id="entry-back">← Library</button>
+        <button type="button" class="link-btn" id="entry-edit">Edit</button>
+      </div>
+      <article id="entry-body"></article>
+    </section>
+
+    <section id="view-settings" class="view" hidden>
+      <div class="entry-bar">
+        <button type="button" class="back-link" id="settings-back">← Library</button>
+      </div>
+      <div class="settings">
+        <h2 class="settings-title">Appearance</h2>
+        <p class="settings-note">Light is the default. System follows your phone's setting.</p>
+        <div class="segmented settings-row" id="theme-choice" role="group" aria-label="Theme">
+          <button type="button" data-theme-choice="light">Light</button>
+          <button type="button" data-theme-choice="dark">Dark</button>
+          <button type="button" data-theme-choice="system">System</button>
+        </div>
+        <h2 class="settings-title settings-title-gap">Backup</h2>
+        <p class="settings-note">Download a copy of your whole library as a JSON file. The library lives in one file on the server, so keep a copy somewhere safe.</p>
+        <a class="btn ghost" id="backup-btn" href="/api/export" download>Download backup</a>
+        <p class="settings-note" id="backup-note"></p>
+      </div>
+    </section>
+
+    <section id="view-stats" class="view" hidden>
+      <div id="stats-content"></div>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Main">
+    <button type="button" data-view="library" class="active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg>
+      <span>Library</span>
+    </button>
+    <button type="button" data-view="stats">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>
+      <span>Stats</span>
+    </button>
+  </nav>
+
+  <dialog id="detail-dialog" class="detail-sheet">
+    <div id="detail-body"></div>
+  </dialog>
+  <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
