@@ -17,6 +17,7 @@
   };
   const SOURCE_LABELS = {
     openlibrary: 'Open Library',
+    storygraph: 'StoryGraph',
     imdb: 'IMDb',
     wikidata: 'Wikidata',
     itunes: 'iTunes',

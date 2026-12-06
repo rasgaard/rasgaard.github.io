@@ -668,7 +668,7 @@
 
   function setRating(value) {
     const number = Number(value) || 0;
-    state.rating = number > 0 ? Math.round(number * 2) / 2 : null;
+    state.rating = number > 0 ? Math.round(number * 4) / 4 : null;
     $('#rating-range').value = String(state.rating || 0);
     const percent = state.rating ? (state.rating / 5) * 100 : 0;
     $('#rating-display').style.setProperty('--rating-pct', `${percent}%`);
@@ -1011,7 +1011,7 @@
     </span>`;
   }
 
-  const SOURCE_NAMES = { imdb: 'View on IMDb', openlibrary: 'View on Open Library', tmdb: 'View on TMDB' };
+  const SOURCE_NAMES = { imdb: 'View on IMDb', openlibrary: 'View on Open Library', tmdb: 'View on TMDB', storygraph: 'StoryGraph' };
 
   function detailHtml(result, owned, extra) {
     const creator = result.creator || (extra && extra.creator) || '';

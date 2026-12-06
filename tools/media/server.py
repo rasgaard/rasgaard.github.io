@@ -126,6 +126,20 @@ def clean_bool(value):
     return bool(value)
 
 
+def clean_timestamp(value):
+    """An ISO date or datetime; a bare date becomes noon local time."""
+    text = clean_str(value, 40)
+    if not text:
+        return ""
+    try:
+        if len(text) == 10:
+            day = date.fromisoformat(text)
+            return datetime.combine(day, datetime.min.time().replace(hour=12)).astimezone().isoformat(timespec="seconds")
+        return datetime.fromisoformat(text.replace("Z", "+00:00")).astimezone().isoformat(timespec="seconds")
+    except ValueError:
+        return ""
+
+
 def clean_date(value):
     value = clean_str(value, 10)
     if not value:
@@ -215,7 +229,7 @@ def normalize(payload, existing=None):
         rating = None
     else:
         try:
-            rating = round(float(rating) * 2) / 2
+            rating = round(float(rating) * 4) / 4
         except (TypeError, ValueError):
             rating = None
         if rating is not None:
@@ -265,7 +279,7 @@ def normalize(payload, existing=None):
         "source": clean_str(pick("source"), 30),
         "source_id": clean_str(pick("source_id"), 200),
         "source_url": clean_url(pick("source_url")),
-        "added": existing.get("added", now_iso()) if existing else now_iso(),
+        "added": existing.get("added", now_iso()) if existing else (clean_timestamp(payload.get("added")) or now_iso()),
         "updated": now_iso(),
         **({"details": existing["details"]} if existing and existing.get("details") else {}),
     }
