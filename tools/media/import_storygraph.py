@@ -2,6 +2,7 @@
 """Import a StoryGraph CSV export into a Shelf library file.
 
   python3 tools/media/import_storygraph.py --input export.csv --output /tmp/staging.json
+  python3 tools/media/import_storygraph.py --input export.csv --output assets/data/media.json --merge
   python3 tools/media/import_storygraph.py --input export.csv            # prints a report only
 
 Writes a normalised library document (same shape the server produces).  Rows go
@@ -115,7 +116,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--input", required=True, help="StoryGraph CSV export")
     ap.add_argument("--output", help="write a library JSON file here (omit for a report only)")
-    ap.add_argument("--replace", action="store_true", help="allow writing over the live library file")
+    ap.add_argument("--merge", action="store_true", help="append rows not already in the output file")
+    ap.add_argument("--replace", action="store_true", help="allow writing over an existing library file")
     args = ap.parse_args()
 
     server = load_server()
@@ -143,8 +145,17 @@ def main():
 
     if args.output:
         target = Path(args.output).resolve()
-        if target.name == "media.json" and not args.replace:
-            sys.exit("refusing to overwrite a media.json without --replace")
+        if target.exists() and not (args.replace or args.merge):
+            sys.exit(f"refusing to overwrite {target} without --replace or --merge")
+        if args.merge and target.exists():
+            existing = json.loads(target.read_text(encoding="utf-8"))
+            base = existing.get("items", [])
+            have = {item["id"] for item in base}
+            keys = {(item["type"], item["title"].strip().lower()) for item in base}
+            fresh = [item for item in items
+                     if item["id"] not in have and (item["type"], item["title"].strip().lower()) not in keys]
+            print(f"merge: {len(fresh)} new, {len(items) - len(fresh)} already present, {len(base)} kept")
+            items = base + fresh
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps({"version": 1, "updated": server.now_iso(), "items": items},
                                      ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
