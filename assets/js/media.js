@@ -297,6 +297,9 @@
     if (item.type === 'tv') {
       if (item.season) facts.push(fact('Season', item.seasons ? `${item.season} of ${item.seasons}` : item.season));
       else if (item.seasons) facts.push(fact('Seasons', item.seasons));
+      if (Array.isArray(item.seasons_watched) && item.seasons_watched.length) {
+        facts.push(fact('Watched', item.seasons ? `${item.seasons_watched.length} of ${item.seasons} seasons` : `${item.seasons_watched.length} seasons`));
+      }
     }
     if (item.added) facts.push(fact('Added', fmtFull(item.added.slice(0, 10))));
 

@@ -43,6 +43,7 @@
     scope: 'new',
     external: false,
     pile: 'shelf',
+    watched: [],
     details: {},
     detailResult: null,
     ratings: {}
@@ -120,6 +121,7 @@
           ${facts.length ? `<p class="entry-line">${esc(facts.join(' · '))}</p>` : ''}
         </div>
       </div>
+      ${seasonProgress(item)}
       ${entryActions(item)}
       ${review}
       ${tags}
@@ -646,6 +648,67 @@
     }
   }
 
+  function seasonCount(item) {
+    const watched = Array.isArray(item.seasons_watched) ? item.seasons_watched : [];
+    return Math.max(Number(item.seasons) || 0, item.season || 0, ...watched, 0);
+  }
+
+  function seasonProgress(item) {
+    if (item.type !== 'tv') return '';
+    const total = seasonCount(item);
+    if (!total) return '';
+    const watched = new Set(Array.isArray(item.seasons_watched) ? item.seasons_watched : []);
+    const current = Number(item.season) || 0;
+    const buttons = Array.from({ length: Math.min(total, 30) }, (_, index) => {
+      const number = index + 1;
+      const classes = ['season-dot'];
+      if (watched.has(number)) classes.push('watched');
+      if (number === current) classes.push('current');
+      return `<button type="button" class="${classes.join(' ')}" data-season="${number}" aria-pressed="${watched.has(number)}" aria-label="Season ${number}${watched.has(number) ? ', watched' : ''}">${number}</button>`;
+    }).join('');
+    const count = watched.size;
+    const note = count ? `${count} of ${total} watched` : 'No seasons marked watched yet';
+    return `<div class="entry-seasons">
+      <div class="season-strip">${buttons}</div>
+      <p class="entry-line">${esc(note)}${current ? ` · on season ${current}` : ''}</p>
+    </div>`;
+  }
+
+  async function toggleSeason(id, number) {
+    const item = state.items.find(entry => entry.id === id);
+    if (!item) return;
+    const watched = new Set(Array.isArray(item.seasons_watched) ? item.seasons_watched : []);
+    watched.has(number) ? watched.delete(number) : watched.add(number);
+    try {
+      await saveChange(id, { seasons_watched: [...watched].sort((a, b) => a - b) });
+      toast(watched.has(number) ? `Season ${number} watched` : `Season ${number} unmarked`);
+    } catch (error) {
+      toast(error.message || 'Could not update');
+    }
+  }
+
+  function renderSeasonWatch() {
+    const box = $('#season-watch');
+    if (!box) return;
+    const total = Number($('#seasons').value) || 0;
+    const current = Number($('#season').value) || 0;
+    if (!total) {
+      box.innerHTML = '';
+      $('#season-watch-note').textContent = 'Set “seasons in series” to mark progress.';
+      return;
+    }
+    box.innerHTML = Array.from({ length: Math.min(total, 30) }, (_, index) => {
+      const number = index + 1;
+      const classes = ['season-dot'];
+      if (state.watched.includes(number)) classes.push('watched');
+      if (number === current) classes.push('current');
+      return `<button type="button" class="${classes.join(' ')}" data-season-pick="${number}" aria-pressed="${state.watched.includes(number)}">${number}</button>`;
+    }).join('');
+    $('#season-watch-note').textContent = state.watched.length
+      ? `${state.watched.length} of ${total} marked watched`
+      : 'Tap a number to mark it watched.';
+  }
+
   function entryActions(item) {
     if (item.status === 'want') {
       const label = item.type === 'movie' ? 'Mark watched' : item.type === 'tv' ? 'Start watching' : 'Start reading';
@@ -687,6 +750,8 @@
     $('.field-runtime').hidden = type !== 'movie';
     $('.field-seasons').hidden = type !== 'tv';
     $('.field-season').hidden = type !== 'tv';
+    $('.field-season-watch').hidden = type !== 'tv';
+    renderSeasonWatch();
 
     const allowed = STATUS_OPTIONS[type].slice();
     const desired = options.status || 'want';
@@ -743,6 +808,7 @@
     state.source = null;
     state.lookup = [];
     state.lookupBusy = false;
+    state.watched = [];
     $('#entry-form').reset();
     applyTypeUI(state.type === 'all' ? 'book' : state.type, { status: 'finished' });
     fillStatusDates($('#status').value);
@@ -774,6 +840,7 @@
     $('#runtime').value = item.runtime || '';
     $('#seasons').value = item.seasons || '';
     $('#season').value = item.season || '';
+    state.watched = Array.isArray(item.seasons_watched) ? item.seasons_watched.slice() : [];
     $('#started').value = item.started || '';
     $('#finished').value = item.finished || '';
     $('#review').value = item.review || '';
@@ -814,6 +881,7 @@
       runtime: $('#runtime').value,
       seasons: $('#seasons').value,
       season: $('#season').value,
+      seasons_watched: state.watched,
       review: $('#review').value.trim(),
       tags: $('#tags').value.split(',').map(tag => tag.trim()).filter(Boolean),
       cover: $('#cover').value.trim(),
@@ -1518,6 +1586,18 @@
       fillStatusDates(button.dataset.status);
     });
 
+    $('#seasons').addEventListener('input', renderSeasonWatch);
+    $('#season').addEventListener('input', renderSeasonWatch);
+    $('#season-watch').addEventListener('click', event => {
+      const button = event.target.closest('[data-season-pick]');
+      if (!button) return;
+      const number = Number(button.dataset.seasonPick);
+      state.watched = state.watched.includes(number)
+        ? state.watched.filter(n => n !== number)
+        : [...state.watched, number].sort((a, b) => a - b);
+      renderSeasonWatch();
+    });
+
     $('#rating-range').addEventListener('input', event => setRating(event.target.value));
     $('#rating-clear').addEventListener('click', () => setRating(0));
 
@@ -1574,6 +1654,11 @@
       });
     });
     $('#entry-body').addEventListener('click', event => {
+      const season = event.target.closest('[data-season]');
+      if (season && state.entryId) {
+        toggleSeason(state.entryId, Number(season.dataset.season));
+        return;
+      }
       const button = event.target.closest('[data-entry-action]');
       if (button && state.entryId) quickUpdate(state.entryId, button.dataset.entryAction);
     });

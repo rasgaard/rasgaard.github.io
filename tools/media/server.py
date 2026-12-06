@@ -126,6 +126,18 @@ def clean_bool(value):
     return bool(value)
 
 
+def clean_seasons(value):
+    """A sorted, unique list of season numbers."""
+    if not isinstance(value, list):
+        return []
+    numbers = set()
+    for item in value:
+        number = clean_int(item, 1, 1000)
+        if number:
+            numbers.add(number)
+    return sorted(numbers)
+
+
 def clean_timestamp(value):
     """An ISO date or datetime; a bare date becomes noon local time."""
     text = clean_str(value, 40)
@@ -258,6 +270,11 @@ def normalize(payload, existing=None):
             return payload[key]
         return existing.get(key, fallback) if existing else fallback
 
+    total_seasons = clean_int(pick("seasons"), 1, 1000) if mtype == "tv" else None
+    watched_seasons = clean_seasons(pick("seasons_watched")) if mtype == "tv" else []
+    if total_seasons:
+        watched_seasons = [number for number in watched_seasons if number <= total_seasons]
+
     return {
         "id": existing["id"] if existing else f"{mtype}-{slugify(title)}-{uuid.uuid4().hex[:4]}",
         "type": mtype,
@@ -271,8 +288,9 @@ def normalize(payload, existing=None):
         "format": fmt if mtype == "book" else "",
         "pages": clean_int(pick("pages"), 1, 100000) if mtype == "book" else None,
         "runtime": clean_int(pick("runtime"), 1, 10000) if mtype == "movie" else None,
-        "seasons": clean_int(pick("seasons"), 1, 1000) if mtype == "tv" else None,
+        "seasons": total_seasons,
         "season": clean_int(pick("season"), 1, 100) if mtype == "tv" else None,
+        "seasons_watched": watched_seasons,
         "review": clean_str(pick("review"), 5000),
         "tags": tags,
         "cover": clean_url(pick("cover")),

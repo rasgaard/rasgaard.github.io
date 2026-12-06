@@ -1656,3 +1656,48 @@ main {
   border-radius: 2px;
   padding: 1px 5px;
 }
+
+/* --------------------------------------------------- season progress */
+
+.season-strip,
+.season-watch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 4px;
+}
+
+.season-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: none;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.season-dot.watched {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-ink);
+}
+
+.season-dot.current {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--ink);
+}
+
+.entry-seasons {
+  margin-top: 18px;
+}
+
+.entry-seasons .entry-line {
+  margin-top: 4px;
+}
