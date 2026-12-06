@@ -72,7 +72,7 @@ Body starts with `# {{ page.title }}`, free-form sections.
 
 ## Media library (`/media/` + `tools/media/`)
 
-- `assets/data/media.json` is the single source of truth: a versioned list of books, films, and TV with status, start/finish dates, rating, review, tags, and optional cover.
+- `assets/data/media.json` is the single source of truth: a versioned list of books, films, and TV with status, start/finish dates, rating, review, tags, and optional cover. TV entries can be logged per season (`season`, with `seasons` for the series total).
 - `/media/` (`media/index.html`) is the public, read-only showcase. It fetches the JSON at runtime and renders type/status filters, a "Currently" strip, and a detail dialog. Styles in `assets/css/media.css`, behaviour in `assets/js/media.js`.
 - `tools/media/` is the private editor PWA: stdlib-only Python server + mobile-first single-page UI. It reads/writes the same JSON, looks up metadata (Open Library for books; IMDb for films/TV by default, TMDB when `TMDB_API_KEY` is set; Wikidata fills in director/runtime/seasons after you pick a result), and installs to the iPhone home screen.
 - Run: `make media` → <http://127.0.0.1:8002>. `MEDIA_HOST` / `MEDIA_PORT` override the bind address (use `100.114.99.64` for the tailnet); `MEDIA_DATA` points at another JSON file for testing. The app's `/library` route previews the public page with the current data.

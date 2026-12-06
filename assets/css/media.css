@@ -364,22 +364,6 @@
   overflow: hidden;
 }
 
-.cover-fav {
-  position: absolute;
-  z-index: 2;
-  top: 0.45em;
-  right: 0.45em;
-  width: 1.45em;
-  height: 1.45em;
-  border-radius: 50%;
-  background: rgba(255, 254, 249, 0.93);
-  color: var(--link-color);
-  font-size: 0.78em;
-  line-height: 1.45em;
-  text-align: center;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
-}
-
 .media-card-body {
   display: flex;
   flex-direction: column;

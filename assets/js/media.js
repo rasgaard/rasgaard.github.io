@@ -119,7 +119,7 @@
     return SOURCE_LABELS[source] || source || 'Source';
   }
 
-  function cover(item, className, withFavourite) {
+  function cover(item, className) {
     const image = item.cover
       ? `<img src="${attr(item.cover)}" alt="" loading="lazy" onerror="this.remove()">`
       : '';
@@ -129,7 +129,6 @@
         <span class="cover-title">${esc(item.title)}</span>
       </span>
       ${image}
-      ${withFavourite && item.favorite ? '<span class="cover-fav" aria-label="Favourite">♥</span>' : ''}
     </span>`;
   }
 
@@ -210,13 +209,13 @@
   function mediaCard(item) {
     const sub = [item.creator, item.year].filter(Boolean).join(' · ');
     return `<button type="button" class="media-card" data-id="${attr(item.id)}">
-      ${cover(item, 'media-cover', true)}
+      ${cover(item, 'media-cover')}
       <span class="media-card-body">
         <span class="media-card-title">${esc(item.title)}</span>
         <span class="media-card-sub">${esc(sub)}</span>
         <span class="media-card-meta">
           ${item.rating ? stars(item.rating) : '<span>Unrated</span>'}
-          ${esc(dateRange(item))}
+          ${esc(dateRange(item))}${item.season ? ` · Season ${esc(item.season)}` : ''}
         </span>
       </span>
     </button>`;
@@ -296,7 +295,8 @@
       facts.push(fact('Runtime', `${item.runtime} min`));
     }
     if (item.type === 'tv') {
-      if (item.seasons) facts.push(fact('Seasons', item.seasons));
+      if (item.season) facts.push(fact('Season', item.seasons ? `${item.season} of ${item.seasons}` : item.season));
+      else if (item.seasons) facts.push(fact('Seasons', item.seasons));
     }
     if (item.added) facts.push(fact('Added', fmtFull(item.added.slice(0, 10))));
 
@@ -319,7 +319,7 @@
     const sub = [item.creator, item.year].filter(Boolean).join(' · ');
 
     return `<button type="button" class="dialog-close" data-close aria-label="Close">×</button>
-      ${cover(item, 'dialog-cover', true)}
+      ${cover(item, 'dialog-cover')}
       <div class="dialog-body">
         <p class="dialog-type">${typeLabel(item.type)}</p>
         <h2>${esc(item.title)}</h2>

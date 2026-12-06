@@ -734,15 +734,6 @@ main {
   overflow: hidden;
 }
 
-.fav-dot {
-  position: absolute;
-  z-index: 2;
-  top: 2px;
-  right: 3px;
-  font-size: 0.6rem;
-  color: var(--accent);
-}
-
 .stars {
   --rating-pct: 0%;
   position: relative;
@@ -829,10 +820,6 @@ main {
 .entry-line strong {
   font-weight: 600;
   color: var(--ink);
-}
-
-.entry-fav {
-  color: var(--accent);
 }
 
 .entry-review {
@@ -939,20 +926,6 @@ main {
   margin-top: 4px;
   font-size: 0.8rem;
   color: var(--muted);
-}
-
-.check {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 0;
-  font-size: 0.95rem;
-}
-
-.check input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--ink);
 }
 
 .form-actions {
@@ -1671,4 +1644,15 @@ main {
 #backup-btn {
   width: 100%;
   margin-top: 4px;
+}
+
+.season-pill {
+  font-family: var(--font-ui);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 1px 5px;
 }

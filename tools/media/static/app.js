@@ -100,7 +100,8 @@
     if (item.type === 'book' && item.format) facts.push(FORMAT_NAMES[item.format] || item.format);
     if (item.pages) facts.push(`${item.pages} pages`);
     if (item.runtime) facts.push(`${item.runtime} min`);
-    if (item.seasons) facts.push(`${item.seasons} ${item.seasons === 1 ? 'season' : 'seasons'}`);
+    if (item.season) facts.push(`Season ${item.season}${item.seasons ? ` of ${item.seasons}` : ''}`);
+    else if (item.seasons) facts.push(`${item.seasons} ${item.seasons === 1 ? 'season' : 'seasons'}`);
     const tags = (item.tags || []).length
       ? `<p class="entry-tags">${item.tags.map(tag => `#${esc(tag.replace(/\s+/g, '-'))}`).join('  ')}</p>`
       : '';
@@ -117,7 +118,6 @@
           <p class="entry-line">${esc(dateRange(item))}</p>
           <p>${rating}</p>
           ${facts.length ? `<p class="entry-line">${esc(facts.join(' · '))}</p>` : ''}
-          ${item.favorite ? '<p class="entry-line entry-fav">♥ Favourite</p>' : ''}
         </div>
       </div>
       ${entryActions(item)}
@@ -238,11 +238,11 @@
           <span class="thumb-title">${esc(item.title)}</span>
         </span>
         ${cover}
-        ${item.favorite ? '<span class="fav-dot" aria-label="Favourite">♥</span>' : ''}
       </span>
       <span class="row-main">
         <span class="row-top">
           <span class="status-pill status-${attr(item.status)}">${esc(statusLabel(item))}</span>
+          ${item.season ? `<span class="season-pill">Season ${esc(item.season)}</span>` : ''}
         </span>
         <span class="row-title">${esc(item.title)}</span>
         <span class="row-sub">${esc(sub)}</span>
@@ -365,12 +365,10 @@
     const finishedThisYear = state.items.filter(item =>
       item.status === 'finished' && (item.finished || '').startsWith(String(year)));
     const booksFinished = finishedThisYear.filter(item => item.type === 'book');
-    const pages = booksFinished.reduce((sum, item) => sum + (Number(item.pages) || 0), 0);
     const rated = state.items.filter(item => Number(item.rating) > 0);
     const average = rated.length
       ? rated.reduce((sum, item) => sum + Number(item.rating), 0) / rated.length
       : 0;
-    const favourites = state.items.filter(item => item.favorite).length;
     const counts = { book: 0, movie: 0, tv: 0 };
     for (const item of state.items) counts[item.type] = (counts[item.type] || 0) + 1;
     const current = state.items.filter(item => item.status === 'in_progress');
@@ -381,12 +379,10 @@
 
     let html = `<div class="stats-grid">
       ${stat(finishedThisYear.length, `Finished in ${year}`)}
-      ${stat(pages.toLocaleString(), 'Pages read')}
       ${stat(counts.book, 'Books')}
       ${stat(counts.movie, 'Films')}
       ${stat(counts.tv, 'Shows')}
       ${stat(average ? average.toFixed(1) : '—', 'Average rating')}
-      ${stat(favourites, 'Favourites')}
       ${stat(state.items.length, 'Total entries')}
     </div>`;
 
@@ -441,7 +437,7 @@
     } else if (state.view === 'entry') {
       const item = state.items.find(entry => entry.id === state.entryId);
       title.textContent = item ? item.title : 'Entry';
-      eyebrow.textContent = item ? `${typeLabel(item.type)} · ${statusLabel(item)}` : '';
+      eyebrow.textContent = item ? [typeLabel(item.type), item.season ? `Season ${item.season}` : '', statusLabel(item)].filter(Boolean).join(' · ') : '';
     } else if (state.view === 'add') {
       title.textContent = state.editing ? 'Edit entry' : 'Add entry';
       eyebrow.textContent = state.editing ? 'Update the record' : 'New on the shelf';
@@ -548,7 +544,7 @@
           ${itemCover(item, 'thumb now-cover')}
           <span class="now-copy">
             <span class="now-title">${esc(item.title)}</span>
-            <span class="now-meta">${esc(typeLabel(item.type))} · ${esc(item.started ? `since ${fmtDate(item.started)}` : 'in progress')}</span>
+            <span class="now-meta">${esc(typeLabel(item.type))}${item.season ? ` · Season ${esc(item.season)}` : ''} · ${esc(item.started ? `since ${fmtDate(item.started)}` : 'in progress')}</span>
           </span>
         </button>
       </div>`).join('');
@@ -610,6 +606,7 @@
       pages: result.pages,
       runtime: result.runtime || extra.runtime,
       seasons: result.seasons || extra.seasons,
+      season: '' ,
       status: 'want',
       source: result.source,
       source_id: result.source_id,
@@ -689,6 +686,7 @@
     $('.field-format').hidden = type !== 'book';
     $('.field-runtime').hidden = type !== 'movie';
     $('.field-seasons').hidden = type !== 'tv';
+    $('.field-season').hidden = type !== 'tv';
 
     const allowed = STATUS_OPTIONS[type].slice();
     const desired = options.status || 'want';
@@ -775,12 +773,12 @@
     $('#pages').value = item.pages || '';
     $('#runtime').value = item.runtime || '';
     $('#seasons').value = item.seasons || '';
+    $('#season').value = item.season || '';
     $('#started').value = item.started || '';
     $('#finished').value = item.finished || '';
     $('#review').value = item.review || '';
     $('#tags').value = (item.tags || []).join(', ');
     $('#cover').value = item.cover || '';
-    $('#favorite').checked = Boolean(item.favorite);
 
     applyTypeUI(item.type, { status: item.status, keepInvalid: true });
     setRating(item.rating || 0);
@@ -815,10 +813,10 @@
       pages: $('#pages').value,
       runtime: $('#runtime').value,
       seasons: $('#seasons').value,
+      season: $('#season').value,
       review: $('#review').value.trim(),
       tags: $('#tags').value.split(',').map(tag => tag.trim()).filter(Boolean),
       cover: $('#cover').value.trim(),
-      favorite: $('#favorite').checked,
       source: state.source ? state.source.source : '',
       source_id: state.source ? state.source.source_id : '',
       source_url: state.source ? state.source.source_url : ''
@@ -843,8 +841,10 @@
     }
     if (!state.editing) {
       const twin = state.items.find(item =>
-        item.type === payload.type && item.title.toLowerCase() === payload.title.toLowerCase());
-      if (twin && !window.confirm(`“${twin.title}” is already in your library. Add it again?`)) return;
+        item.type === payload.type
+        && item.title.toLowerCase() === payload.title.toLowerCase()
+        && (item.season || null) === (Number(payload.season) || null));
+      if (twin && !window.confirm(`“${twin.title}${twin.season ? ` — season ${twin.season}` : ''}” is already in your library. Add it again?`)) return;
     }
 
     const button = $('#save-btn');
@@ -1185,6 +1185,7 @@
     $('#pages').value = result.pages || '';
     $('#runtime').value = result.runtime || '';
     $('#seasons').value = result.seasons || '';
+    $('#season').value = '';
     $('#started').value = '';
     $('#finished').value = '';
     fillStatusDates($('#status').value);

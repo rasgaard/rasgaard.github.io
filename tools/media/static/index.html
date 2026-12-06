@@ -167,9 +167,13 @@
               <label for="runtime">Runtime (min)</label>
               <input type="number" id="runtime" inputmode="numeric" min="1" placeholder="124">
             </div>
+            <div class="field field-season" hidden>
+              <label for="season">Season</label>
+              <input type="number" id="season" inputmode="numeric" min="1" max="100" placeholder="2">
+            </div>
             <div class="field field-seasons" hidden>
-              <label for="seasons">Seasons</label>
-              <input type="number" id="seasons" inputmode="numeric" min="1" placeholder="2">
+              <label for="seasons">Seasons in series</label>
+              <input type="number" id="seasons" inputmode="numeric" min="1" max="1000" placeholder="4">
             </div>
           </div>
           <div class="field field-format">
@@ -218,10 +222,6 @@
             <label for="cover">Cover URL <span class="muted">(optional)</span></label>
             <input type="url" id="cover" placeholder="https://…" autocomplete="off">
           </div>
-          <label class="check">
-            <input type="checkbox" id="favorite">
-            <span>Favourite</span>
-          </label>
         </div>
 
         <div class="form-actions">
